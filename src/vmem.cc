@@ -110,6 +110,7 @@ std::pair<champsim::page_number, champsim::chrono::clock::duration> VirtualMemor
 
   // this vpage doesn't yet have a ppage mapping
   if (fault) {
+    printf("allocate new data page: %lu\n", ppage->second.to<uint64_t>());
     ppage_pop();
   }
 
@@ -127,6 +128,9 @@ std::pair<champsim::address, champsim::chrono::clock::duration> VirtualMemory::g
   if (champsim::page_offset{next_pte_page} == champsim::page_offset{0}) {
     active_pte_page = ppage_front();
     ppage_pop();
+    printf("allocate new active pte page: %lu\n", active_pte_page.to<uint64_t>());
+  } else {
+    assert(false);
   }
 
   champsim::dynamic_extent pte_table_entry_extent{champsim::address::bits, shamt(level)};
@@ -136,6 +140,7 @@ std::pair<champsim::address, champsim::chrono::clock::duration> VirtualMemory::g
   // this PTE doesn't yet have a mapping
   if (fault) {
     next_pte_page++;
+    printf("allocate new next pte page: %lu\n on level %zu\n", next_pte_page.to<uint64_t>(), level);
   }
 
   auto offset = get_offset(vaddr, level);
